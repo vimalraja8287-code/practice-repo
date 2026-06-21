@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AquaGuard AI — Water Leak Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════════
+   AQUAGUARD AI — DESIGN SYSTEM
+   Aesthetic: Deep-sea industrial command centre
+   Palette: Midnight navy + electric teal + alert crimson
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --bg-void:      #020a14;
+  --bg-deep:      #061220;
+  --bg-panel:     #0a1a2e;
+  --bg-card:      #0d2040;
+  --border-dim:   rgba(0,210,230,0.12);
+  --border-glow:  rgba(0,210,230,0.45);
+  --teal:         #00d2e6;
+  --teal-dim:     rgba(0,210,230,0.08);
+  --teal-mid:     rgba(0,210,230,0.25);
+  --crimson:      #ff2d55;
+  --crimson-dim:  rgba(255,45,85,0.08);
+  --crimson-mid:  rgba(255,45,85,0.3);
+  --green:        #00e5a0;
+  --green-dim:    rgba(0,229,160,0.08);
+  --amber:        #ffb830;
+  --text-bright:  #e8f4ff;
+  --text-mid:     #7a9bb5;
+  --text-dim:     #3a5570;
+  --font-display: 'Orbitron', monospace;
+  --font-body:    'Exo 2', sans-serif;
+  --font-mono:    'Share Tech Mono', monospace;
+  --r:            14px;
+  --r-sm:         8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-void);
+  color: var(--text-bright);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Animated grid background ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,210,230,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,210,230,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: -40%;
+  left: -20%;
+  width: 80vw;
+  height: 80vw;
+  background: radial-gradient(ellipse, rgba(0,210,230,0.04) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  animation: breathe 8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 1; }
+  50%       { transform: scale(1.08) translateY(2%); opacity: 0.7; }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-void); }
+::-webkit-scrollbar-thumb { background: var(--border-glow); border-radius: 3px; }
+
+/* ═══════ HEADER ═══════ */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(2,10,20,0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border-dim);
+  padding: 0 2rem;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 42px; height: 42px;
+  background: var(--teal-dim);
+  border: 1px solid var(--border-glow);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 0 18px rgba(0,210,230,0.2);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.brand-text p {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  margin-top: 3px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pill-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-dim);
+  border: 1px solid var(--green);
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  letter-spacing: 1.5px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: dotpulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dotpulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,229,160,0.6); }
+  50%       { opacity: 0.6; box-shadow: 0 0 0 5px rgba(0,229,160,0); }
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 9px 18px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.06);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.btn:hover::after { opacity: 1; }
+.btn:active { transform: translateY(1px); }
+
+.btn-danger {
+  background: var(--crimson);
+  color: #fff;
+  box-shadow: 0 0 22px rgba(255,45,85,0.35);
+}
+
+.btn-danger:hover { box-shadow: 0 0 35px rgba(255,45,85,0.6); transform: translateY(-1px); }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-mid);
+  border: 1px solid rgba(120,160,190,0.25);
+}
+
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ═══════ LAYOUT ═══════ */
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+/* ═══════ CARDS ═══════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  transition: border-color 0.4s, box-shadow 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--teal-mid), transparent);
+  opacity: 0.5;
+}
+
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+}
+
+/* ═══════ TOP ROW ═══════ */
+.top-row {
+  display: grid;
+  grid-template-columns: 210px 1fr 1fr;
+  gap: 1.4rem;
+}
+
+/* ── Status Card ── */
+.status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.6rem;
+  min-height: 180px;
+  transition: all 0.5s ease;
+}
+
+.status-card.normal {
+  border-color: rgba(0,229,160,0.3);
+  box-shadow: 0 0 40px rgba(0,229,160,0.07);
+}
+
+.status-card.leak {
+  border-color: rgba(255,45,85,0.5);
+  box-shadow: 0 0 50px rgba(255,45,85,0.18);
+  animation: leakGlow 1.2s ease-in-out infinite;
+}
+
+@keyframes leakGlow {
+  0%, 100% { box-shadow: 0 0 40px rgba(255,45,85,0.18); }
+  50%       { box-shadow: 0 0 70px rgba(255,45,85,0.38); }
+}
+
+.status-orb {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  position: relative;
+  transition: all 0.5s;
+}
+
+.status-card.normal .status-orb {
+  background: var(--green-dim);
+  border: 2px solid var(--green);
+  box-shadow: 0 0 30px rgba(0,229,160,0.25);
+}
+
+.status-card.leak .status-orb {
+  background: var(--crimson-dim);
+  border: 2px solid var(--crimson);
+  box-shadow: 0 0 30px rgba(255,45,85,0.35);
+  animation: orbPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.08); }
+}
+
+.status-orb::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0;
+  animation: ripple 1.6s ease-out infinite;
+}
+
+.status-card.leak .status-orb::after {
+  border-color: var(--crimson);
+  animation: ripple 1s ease-out infinite;
+}
+
+.status-card.normal .status-orb::after {
+  border-color: var(--green);
+}
+
+@keyframes ripple {
+  0%   { inset: -8px; opacity: 0.6; }
+  100% { inset: -22px; opacity: 0; }
+}
+
+.status-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: color 0.4s;
+}
+
+.status-card.normal .status-label { color: var(--green); }
+.status-card.leak   .status-label { color: var(--crimson); }
+
+.status-sub {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+/* ── Flow Rate Card ── */
+.flow-card {}
+
+.flow-number {
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 900;
+  color: var(--teal);
+  line-height: 1;
+  letter-spacing: -1px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 1rem;
+  transition: color 0.4s;
+}
+
+.flow-number.leak-val { color: var(--crimson); }
+
+.flow-unit {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-mid);
+  font-family: var(--font-body);
+}
+
+.gauge-track {
+  height: 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+
+.gauge-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1), background 0.4s;
+  position: relative;
+}
+
+.gauge-fill.normal-fill {
+  background: linear-gradient(90deg, #007a8a, var(--teal));
+  box-shadow: 0 0 12px rgba(0,210,230,0.4);
+}
+
+.gauge-fill.leak-fill {
+  background: linear-gradient(90deg, #aa1133, var(--crimson));
+  box-shadow: 0 0 12px rgba(255,45,85,0.5);
+}
+
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.gauge-threshold {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--amber);
+  background: rgba(255,184,48,0.08);
+  border: 1px solid rgba(255,184,48,0.25);
+  border-radius: 4px;
+  padding: 3px 10px;
+}
+
+/* ── Location Card ── */
+.location-card {
+  transition: all 0.5s;
+}
+
+.location-card.active-loc {
+  border-color: rgba(255,45,85,0.4);
+  box-shadow: 0 0 35px rgba(255,45,85,0.1);
+}
+
+.loc-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 30px);
+  gap: 0.5rem;
+  color: var(--text-dim);
+}
+
+.loc-idle-icon { font-size: 2rem; opacity: 0.4; }
+.loc-idle-text { font-size: 0.78rem; font-family: var(--font-mono); }
+
+.loc-active { display: none; flex-direction: column; gap: 0.6rem; height: calc(100% - 30px); justify-content: center; }
+.loc-active.show { display: flex; }
+
+.loc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--crimson-dim);
+  border: 1px solid var(--crimson);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--crimson);
+  letter-spacing: 2px;
+  width: fit-content;
+  animation: blinkBadge 1s ease-in-out infinite;
+}
+
+@keyframes blinkBadge {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+.loc-detail {
+  font-size: 0.75rem;
+  color: var(--text-mid);
+  font-family: var(--font-mono);
+}
+
+.loc-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--crimson);
+  line-height: 1.3;
+}
+
+.loc-coords {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ═══════ CHART ═══════ */
+.chart-card {}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chart-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 1px;
+}
+
+.chart-meta {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+}
+
+.chart-wrap {
+  position: relative;
+  height: 250px;
+}
+
+/* ═══════ BOTTOM ROW ═══════ */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+}
+
+/* ── Report ── */
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.stat-tile {
+  background: rgba(0,210,230,0.03);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--r-sm);
+  padding: 1rem;
+  text-align: center;
+  transition: border-color 0.3s;
+}
+
+.stat-tile:hover { border-color: var(--border-glow); }
+
+.stat-icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--teal);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.stat-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+/* ── Event Log ── */
+.log-card {}
+
+.log-scroll {
+  height: 192px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.log-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: rgba(255,255,255,0.02);
+  border-left: 2px solid transparent;
+  font-size: 0.75rem;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.log-entry.log-leak { border-left-color: var(--crimson); background: rgba(255,45,85,0.05); }
+.log-entry.log-normal { border-left-color: var(--green); }
+.log-entry.log-info { border-left-color: var(--teal); }
+
+.log-time {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.log-msg { color: var(--text-mid); line-height: 1.4; }
+.log-entry.log-leak .log-msg { color: #ff6680; }
+
+/* ═══════ SMS MODAL ═══════ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2,10,20,0.82);
+  backdrop-filter: blur(8px);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--crimson);
+  border-radius: 20px;
+  padding: 2.5rem 2.75rem;
+  max-width: 440px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 80px rgba(255,45,85,0.25);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.3s ease;
+  position: relative;
+}
+
+.modal-backdrop.show .modal-box {
+  transform: scale(1) translateY(0);
+}
+
+.modal-pulse {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: var(--crimson-dim);
+  border: 2px solid var(--crimson);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 1.2rem;
+  box-shadow: 0 0 40px rgba(255,45,85,0.3);
+  animation: modalPulse 1s ease-in-out infinite;
+}
+
+@keyframes modalPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(255,45,85,0.3); }
+  50%       { box-shadow: 0 0 60px rgba(255,45,85,0.6); }
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--crimson);
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.modal-body {
+  font-size: 0.88rem;
+  color: var(--text-mid);
+  line-height: 1.6;
+  margin-bottom: 0.4rem;
+}
+
+.modal-number {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--amber);
+  background: rgba(255,184,48,0.08);
+  border: 1px solid rgba(255,184,48,0.25);
+  border-radius: 6px;
+  padding: 4px 14px;
+  margin-bottom: 1.5rem;
+}
+
+.modal-dismiss {
+  width: 100%;
+  background: var(--crimson);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.modal-dismiss:hover { opacity: 0.85; }
+
+.modal-timer {
+  position: absolute;
+  bottom: 14px;
+  right: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+}
+
+/* ═══════ FOOTER ═══════ */
+footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border-dim);
+  padding: 1.2rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+}
+
+.footer-status {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media (max-width: 1100px) {
+  .top-row { grid-template-columns: 1fr 1fr; }
+  .status-card { grid-column: 1 / -1; flex-direction: row; text-align: left; min-height: auto; gap: 1.2rem; padding: 1.2rem 1.5rem; }
+}
+
+@media (max-width: 720px) {
+  header { padding: 0 1rem; }
+  main { padding: 1rem 1rem 2rem; }
+  .top-row { grid-template-columns: 1fr; }
+  .status-card { grid-column: unset; flex-direction: column; text-align: center; }
+  .bottom-row { grid-template-columns: 1fr; }
+  .flow-number { font-size: 2.5rem; }
+  .brand-text h1 { font-size: 0.9rem; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ═══ SMS MODAL ═══ -->
+<div class="modal-backdrop" id="smsModal">
+  <div class="modal-box">
+    <div class="modal-pulse">📱</div>
+    <div class="modal-title">SMS ALERT SENT</div>
+    <p class="modal-body">Emergency notification dispatched to registered contact.</p>
+    <div class="modal-number">+91 98XXX XXXXX</div>
+    <button class="modal-dismiss" onclick="dismissModal()">ACKNOWLEDGE</button>
+    <div class="modal-timer" id="modalTimer">Auto-dismiss in 5s</div>
+  </div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">💧</div>
+    <div class="brand-text">
+      <h1>AQUAGUARD AI</h1>
+      <p>SMART WATER LEAK DETECTION SYSTEM</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill-live"><div class="live-dot"></div>LIVE</div>
+    <button class="btn btn-danger" id="btnSimulate" onclick="triggerLeak()">
+      🚨 SIMULATE LEAK
+    </button>
+    <button class="btn btn-ghost" onclick="resetSystem()">↺ RESET</button>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <!-- Top row: Status + Flow + Location -->
+  <div class="top-row">
+
+    <!-- Status -->
+    <div class="card status-card normal" id="statusCard">
+      <div class="card-label" style="position:absolute;top:1rem;left:1rem;">SYSTEM STATUS</div>
+      <div class="status-orb" id="statusOrb">✅</div>
+      <div>
+        <div class="status-label" id="statusLabel">NORMAL FLOW</div>
+        <div class="status-sub" id="statusSub">All pipelines nominal</div>
+      </div>
+    </div>
+
+    <!-- Flow Rate -->
+    <div class="card flow-card">
+      <div class="card-label">CURRENT FLOW RATE</div>
+      <div class="flow-number" id="flowNumber">
+        <span id="flowVal">--</span>
+        <span class="flow-unit">L / min</span>
+      </div>
+      <div class="gauge-track">
+        <div class="gauge-fill normal-fill" id="gaugeFill" style="width:0%"></div>
+      </div>
+      <div class="gauge-labels">
+        <span>0</span><span>10</span><span>20</span><span>30</span><span>45+</span>
+      </div>
+      <div class="gauge-threshold">⚠ LEAK THRESHOLD: 20 L/min</div>
+    </div>
+
+    <!-- Leak Location -->
+    <div class="card location-card" id="locationCard">
+      <div class="card-label">📍 LEAK LOCATION</div>
+      <div class="loc-idle" id="locIdle">
+        <div class="loc-idle-icon">🟢</div>
+        <div class="loc-idle-text">No active leak detected</div>
+      </div>
+      <div class="loc-active" id="locActive">
+        <div class="loc-badge">⚠ CRITICAL ALERT</div>
+        <div class="loc-detail">Leak detected at:</div>
+        <div class="loc-name" id="locName">—</div>
+        <div class="loc-coords" id="locCoords">Pressure drop confirmed · Maintenance dispatched</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Live Chart -->
+  <div class="card chart-card">
+    <div class="chart-header">
+      <span class="chart-title">📊 REAL-TIME FLOW MONITOR</span>
+      <span class="chart-meta" id="chartMeta">Polling every 2s · last 30 readings</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="flowChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Bottom: Report + Log -->
+  <div class="bottom-row">
+
+    <!-- Session Report -->
+    <div class="card">
+      <div class="card-label">📋 SESSION REPORT</div>
+      <div class="report-grid">
+        <div class="stat-tile">
+          <div class="stat-icon">💧</div>
+          <div class="stat-val" id="rptUsed">0.0</div>
+          <div class="stat-lbl">Litres Used</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-val" id="rptLeaks">0</div>
+          <div class="stat-lbl">Leaks Detected</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-icon">🚰</div>
+          <div class="stat-val" id="rptWasted">0.0</div>
+          <div class="stat-lbl">Litres Wasted</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-icon">📉</div>
+          <div class="stat-val" id="rptRatio">0%</div>
+          <div class="stat-lbl">Waste Ratio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="card log-card">
+      <div class="card-label">🗒 EVENT LOG</div>
+      <div class="log-scroll" id="logScroll"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-brand">AQUAGUARD AI · HACKATHON PROTOTYPE</div>
+  <div class="footer-status" id="footerStatus">Backend: connecting…</div>
+</footer>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+'use strict';
+
+const API = 'http://localhost:5000';
+
+/* ── Chart setup ── */
+const ctx = document.getElementById('flowChart').getContext('2d');
+
+const chartData = {
+  labels: [],
+  datasets: [{
+    label: 'Flow Rate (L/min)',
+    data: [],
+    borderColor: '#00d2e6',
+    backgroundColor: 'rgba(0,210,230,0.06)',
+    borderWidth: 2.5,
+    pointRadius: 4,
+    pointBackgroundColor: [],
+    pointBorderColor: [],
+    tension: 0.38,
+    fill: true,
+  }]
+};
+
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: chartData,
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 350 },
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      x: {
+        ticks: { color: '#3a5570', maxTicksLimit: 8, font: { family: "'Share Tech Mono'", size: 10 } },
+        grid: { color: 'rgba(0,210,230,0.06)' },
+        border: { color: 'rgba(0,210,230,0.1)' }
+      },
+      y: {
+        min: 0, max: 45,
+        ticks: { color: '#3a5570', font: { family: "'Share Tech Mono'", size: 10 } },
+        grid: { color: 'rgba(0,210,230,0.06)' },
+        border: { color: 'rgba(0,210,230,0.1)' }
+      }
+    },
+    plugins: {
+      legend: { labels: { color: '#7a9bb5', font: { family: "'Exo 2'", size: 11 } } },
+      tooltip: {
+        backgroundColor: '#0d2040',
+        borderColor: 'rgba(0,210,230,0.3)',
+        borderWidth: 1,
+        titleColor: '#00d2e6',
+        bodyColor: '#7a9bb5',
+        titleFont: { family: "'Orbitron'", size: 10 },
+        callbacks: {
+          label: c => ` ${c.parsed.y.toFixed(2)} L/min`
+        }
+      }
+    }
+  }
+});
+
+/* ── State ── */
+let prevLeak = false;
+let modalCountdown = null;
+let simulateBusy = false;
+
+/* ── Helpers ── */
+function ts() {
+  return new Date().toLocaleTimeString('en-GB', { hour12: false });
+}
+
+function addLog(msg, type = 'info') {
+  const scroll = document.getElementById('logScroll');
+  const entry = document.createElement('div');
+  entry.className = `log-entry log-${type}`;
+  entry.innerHTML = `<span class="log-time">${ts()}</span><span class="log-msg">${msg}</span>`;
+  scroll.prepend(entry);
+  // keep max 40 entries
+  while (scroll.children.length > 40) scroll.removeChild(scroll.lastChild);
+}
+
+/* ── Update UI from reading ── */
+function applyReading(d) {
+  const isLeak = d.status === 'Leak Detected';
+  const flow = d.flowRate;
+
+  /* Flow number */
+  const flowEl = document.getElementById('flowVal');
+  const flowNum = document.getElementById('flowNumber');
+  flowEl.textContent = flow.toFixed(2);
+  flowNum.classList.toggle('leak-val', isLeak);
+
+  /* Gauge */
+  const pct = Math.min((flow / 45) * 100, 100);
+  const gauge = document.getElementById('gaugeFill');
+  gauge.style.width = pct + '%';
+  gauge.className = 'gauge-fill ' + (isLeak ? 'leak-fill' : 'normal-fill');
+
+  /* Status card */
+  const card = document.getElementById('statusCard');
+  const orb  = document.getElementById('statusOrb');
+  const lbl  = document.getElementById('statusLabel');
+  const sub  = document.getElementById('statusSub');
+  card.className = 'card status-card ' + (isLeak ? 'leak' : 'normal');
+  orb.textContent = isLeak ? '⚠️' : '✅';
+  lbl.textContent = isLeak ? 'LEAK DETECTED' : 'NORMAL FLOW';
+  sub.textContent  = isLeak ? 'Immediate action required!' : 'All pipelines nominal';
+
+  /* Location */
+  const locCard   = document.getElementById('locationCard');
+  const locIdle   = document.getElementById('locIdle');
+  const locActive = document.getElementById('locActive');
+  const locName   = document.getElementById('locName');
+  if (isLeak && d.leakLocation) {
+    locCard.classList.add('active-loc');
+    locIdle.style.display  = 'none';
+    locActive.classList.add('show');
+    locName.textContent = d.leakLocation;
+  } else {
+    locCard.classList.remove('active-loc');
+    locIdle.style.display  = '';
+    locActive.classList.remove('show');
+  }
+
+  /* Chart */
+  const label = ts();
+  chartData.labels.push(label);
+  chartData.datasets[0].data.push(flow);
+  chartData.datasets[0].pointBackgroundColor.push(isLeak ? '#ff2d55' : '#00d2e6');
+  chartData.datasets[0].pointBorderColor.push(isLeak ? '#ff0040' : '#0099aa');
+  if (chartData.labels.length > 30) {
+    chartData.labels.shift();
+    chartData.datasets[0].data.shift();
+    chartData.datasets[0].pointBackgroundColor.shift();
+    chartData.datasets[0].pointBorderColor.shift();
+  }
+  chartData.datasets[0].borderColor = isLeak ? '#ff2d55' : '#00d2e6';
+  chart.update('none');
+
+  /* New leak transition */
+  if (isLeak && !prevLeak) {
+    showSmsModal();
+    addLog(`🚨 LEAK DETECTED — ${d.leakLocation || 'Unknown'} — ${flow.toFixed(2)} L/min`, 'leak');
+  } else if (!isLeak && prevLeak) {
+    addLog('✅ Flow normalised — leak resolved', 'normal');
+  }
+  prevLeak = isLeak;
+
+  document.getElementById('footerStatus').textContent =
+    `Backend: connected · Last update: ${ts()}`;
+}
+
+/* ── Fetch current reading ── */
+async function fetchReading() {
+  try {
+    const res = await fetch(`${API}/api/water`);
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    applyReading(d);
+  } catch (e) {
+    document.getElementById('footerStatus').textContent = `Backend: unreachable — is it running on port 5000?`;
+  }
+}
+
+/* ── Fetch report ── */
+async function fetchReport() {
+  try {
+    const res = await fetch(`${API}/api/water/report`);
+    if (!res.ok) return;
+    const r = await res.json();
+    document.getElementById('rptUsed').textContent   = r.totalWaterUsed.toFixed(1);
+    document.getElementById('rptLeaks').textContent  = r.totalLeaksDetected;
+    document.getElementById('rptWasted').textContent = r.estimatedWaterWasted.toFixed(1);
+    const ratio = r.totalWaterUsed > 0
+      ? ((r.estimatedWaterWasted / r.totalWaterUsed) * 100).toFixed(1) + '%'
+      : '0%';
+    document.getElementById('rptRatio').textContent = ratio;
+  } catch (_) {}
+}
+
+/* ── Simulate Leak button ── */
+async function triggerLeak() {
+  if (simulateBusy) return;
+  simulateBusy = true;
+  const btn = document.getElementById('btnSimulate');
+  btn.disabled = true;
+  btn.textContent = '⏳ QUEUED…';
+  addLog('🔧 Manual leak simulation triggered by operator', 'info');
+  try {
+    await fetch(`${API}/api/water/simulate-leak`, { method: 'POST' });
+  } catch (_) {}
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = '🚨 SIMULATE LEAK';
+    simulateBusy = false;
+  }, 2500);
+}
+
+/* ── Reset ── */
+async function resetSystem() {
+  try {
+    await fetch(`${API}/api/water/reset`, { method: 'POST' });
+  } catch (_) {}
+  chartData.labels = [];
+  chartData.datasets[0].data = [];
+  chartData.datasets[0].pointBackgroundColor = [];
+  chartData.datasets[0].pointBorderColor = [];
+  chartData.datasets[0].borderColor = '#00d2e6';
+  chart.update();
+  prevLeak = false;
+  document.getElementById('statusCard').className = 'card status-card normal';
+  document.getElementById('statusOrb').textContent = '✅';
+  document.getElementById('statusLabel').textContent = 'NORMAL FLOW';
+  document.getElementById('statusSub').textContent   = 'All pipelines nominal';
+  document.getElementById('flowVal').textContent = '--';
+  document.getElementById('gaugeFill').style.width = '0%';
+  document.getElementById('gaugeFill').className = 'gauge-fill normal-fill';
+  document.getElementById('flowNumber').classList.remove('leak-val');
+  document.getElementById('locCard') && document.getElementById('locationCard').classList.remove('active-loc');
+  document.getElementById('locActive').classList.remove('show');
+  document.getElementById('locIdle').style.display = '';
+  document.getElementById('rptUsed').textContent   = '0.0';
+  document.getElementById('rptLeaks').textContent  = '0';
+  document.getElementById('rptWasted').textContent = '0.0';
+  document.getElementById('rptRatio').textContent  = '0%';
+  document.getElementById('logScroll').innerHTML   = '';
+  addLog('↺ System reset by operator', 'info');
+}
+
+/* ── SMS Modal ── */
+function showSmsModal() {
+  const modal = document.getElementById('smsModal');
+  modal.classList.add('show');
+  let secs = 5;
+  document.getElementById('modalTimer').textContent = `Auto-dismiss in ${secs}s`;
+  if (modalCountdown) clearInterval(modalCountdown);
+  modalCountdown = setInterval(() => {
+    secs--;
+    document.getElementById('modalTimer').textContent = `Auto-dismiss in ${secs}s`;
+    if (secs <= 0) dismissModal();
+  }, 1000);
+}
+
+function dismissModal() {
+  document.getElementById('smsModal').classList.remove('show');
+  if (modalCountdown) { clearInterval(modalCountdown); modalCountdown = null; }
+}
+
+/* Close on backdrop click */
+document.getElementById('smsModal').addEventListener('click', function(e) {
+  if (e.target === this) dismissModal();
+});
+
+/* ── Polling ── */
+fetchReading();
+fetchReport();
+setInterval(fetchReading, 2000);
+setInterval(fetchReport, 5000);
+
+addLog('🟢 AquaGuard AI system initialised', 'info');
+addLog('📡 Connecting to backend on port 5000…', 'info');
+</script>
+</body>
+</html>
